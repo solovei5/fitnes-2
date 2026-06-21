@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Розклад та Бронювання | Energy Fitness</title>
+  <meta name="description" content="Актуальний розклад тренувань Energy Fitness Club. Місця оновлюються в реальному часі.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .schedule-status { font-size: 13px; color: #4A5A75; text-align: right; padding: 0 20px 10px; }
+    .schedule-status span { color: #28a745; font-weight: 700; }
+    .btn-disabled { background:rgba(255,255,255,.06); color:#4A5A75; border:1px solid rgba(255,255,255,.08); cursor:not-allowed; padding:8px 20px; border-radius:20px; font-weight:600; font-size:13px; }
+    .btn-booked  { background:#28a745; color:#fff; border:1px solid #28a745; cursor:default; padding:8px 20px; border-radius:20px; font-weight:700; font-size:13px; }
+    .btn-book    { padding:8px 20px; background:transparent; border:1px solid #8C9EBA; color:#8C9EBA; border-radius:20px; cursor:pointer; font-weight:600; font-size:13px; transition:all .25s; }
+    .btn-book:hover { background:#fff; color:#040B16; border-color:#fff; }
+    .row-past td { opacity:.45; }
+    .spots-bar { width:80px; height:6px; background:rgba(255,255,255,.1); border-radius:3px; margin:6px auto 0; overflow:hidden; }
+    .spots-bar-fill { height:100%; border-radius:3px; background:#28a745; transition:width .4s; }
+    .spots-bar-fill.warn { background:#f0ad4e; }
+    .spots-bar-fill.full { background:#dc3545; }
+    /* Loading skeleton */
+    .skel-row td { padding: 20px; }
+    .skel-cell { height:16px; border-radius:6px; background:rgba(255,255,255,.07); animation:pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{ opacity:.4; } 50%{ opacity:1; } }
+  </style>
+</head>
+<body>
+
+<header style="display:flex;justify-content:space-between;align-items:center;padding:15px 5%;background:rgba(4,11,22,.9);border-bottom:1px solid rgba(255,255,255,.1);position:fixed;width:100%;top:0;z-index:1000;box-sizing:border-box;">
+  <a href="index.html" style="color:#fff;font-weight:900;font-size:22px;text-decoration:none;letter-spacing:2px;text-transform:uppercase;">Energy</a>
+  <nav>
+    <a href="index.html">Головна</a>
+    <a href="about.html">Про клуб</a>
+    <a href="programs.html">Програми</a>
+    <a href="schedule.html" style="color:#28a745;border-bottom:2px solid #28a745;padding-bottom:3px;">Розклад</a>
+    <a href="calculator.html">Калькулятор</a>
+    <a href="news.html">Новини</a>
+    <a href="contacts.html">Контакти</a>
+  </nav>
+  <div id="userProfileStatus"></div>
+</header>
+
+<main>
+  <section class="hero" style="height:50vh;background-image:linear-gradient(to bottom,rgba(4,11,22,.6),rgba(4,11,22,1)),url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=2070');">
+    <div class="hero-content">
+      <h2>Розклад тренувань</h2>
+      <p>Місця оновлюються в реальному часі — всі клієнти бачать однакову картину.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="schedule-status">Дані на: <span id="scheduleDate">—</span></div>
+    <table class="schedule-table">
+      <thead>
+        <tr>
+          <th>Час</th>
+          <th>Тренування</th>
+          <th>Тренер</th>
+          <th>Місця</th>
+          <th>Дія</th>
+        </tr>
+      </thead>
+      <tbody id="scheduleBody">
+        <!-- skeleton -->
+        <tr class="skel-row"><td><div class="skel-cell"></div></td><td><div class="skel-cell"></div></td><td><div class="skel-cell"></div></td><td><div class="skel-cell"></div></td><td><div class="skel-cell"></div></td></tr>
+        <tr class="skel-row"><td><div class="skel-cell"></div></td><td><div class="skel-cell"></div></td><td><div class="skel-cell"></div></td><td><div class="skel-cell"></div></td><td><div class="skel-cell"></div></td></tr>
+        <tr class="skel-row"><td><div class="skel-cell"></div></td><td><div class="skel-cell"></div></td><td><div class="skel-cell"></div></td><td><div class="skel-cell"></div></td><td><div class="skel-cell"></div></td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<!-- Модальне вікно підтвердження -->
+<div class="modal-overlay" id="bookingModal">
+  <div class="modal-content">
+    <h3 style="color:#fff;margin-bottom:10px;font-size:22px;">Підтвердження запису</h3>
+    <p style="color:#A3B8D7;margin-bottom:8px;">Тренування:</p>
+    <p id="modalClassName" style="color:#fff;font-size:18px;font-weight:800;margin-bottom:25px;">—</p>
+
+    <div id="modalLoggedIn">
+      <p style="color:#8C9EBA;font-size:14px;margin-bottom:20px;">Записуємо як: <strong id="modalUserName" style="color:#fff;">—</strong></p>
+      <button class="btn" id="confirmBtn" onclick="confirmBooking()" style="width:100%;margin-bottom:12px;">Підтвердити</button>
+      <button class="btn-book" onclick="closeModal()" style="width:100%;border:none;padding:12px;">Скасувати</button>
+    </div>
+
+    <div id="modalGuest" style="display:none;">
+      <p style="color:#ff6b6b;margin-bottom:20px;font-size:14px;">Щоб забронювати місце, потрібно увійти або зареєструватись.</p>
+      <a href="registration.html" class="btn" style="display:block;text-decoration:none;margin-bottom:12px;text-align:center;">Увійти / Реєстрація</a>
+      <button class="btn-book" onclick="closeModal()" style="width:100%;border:none;padding:12px;">Закрити</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { getTodaySchedule, bookSlot, addBooking, getClient, getSession, initHeader } from "./firebase-app.js";
+
+  initHeader();
+
+  let scheduleState = null; // { dateKey, slots }
+  let pendingSlotId = null;
+  const session = getSession();
+
+  async function init() {
+    scheduleState = await getTodaySchedule();
+    document.getElementById("scheduleDate").textContent =
+      new Date(scheduleState.dateKey).toLocaleDateString("uk-UA", { day:"numeric", month:"long" });
+
+    // Якщо клієнт залогінений — підвантажуємо його бронювання для підсвічування
+    let clientBookings = {};
+    if (session) {
+      const client = await getClient(session.phone);
+      clientBookings = client?.bookings || {};
+    }
+
+    renderSchedule(scheduleState.slots, clientBookings);
+  }
+
+  function renderSchedule(slots, clientBookings) {
+    const tbody = document.getElementById("scheduleBody");
+    tbody.innerHTML = "";
+
+    const now = new Date();
+    const nowVal = now.getHours() + now.getMinutes() / 60;
+
+    // Збираємо назви тренувань зі списку бронювань клієнта
+    const bookedLabels = new Set(Object.values(clientBookings));
+
+    Object.entries(slots).forEach(([id, slot]) => {
+      const [h, m]  = slot.time.split(":").map(Number);
+      const timeVal = h + m / 60;
+      const isPast  = timeVal < nowVal;
+      const isFull  = slot.booked >= slot.total;
+      const free    = slot.total - slot.booked;
+      const label   = `${slot.name} (${slot.time})`;
+      const isBooked = bookedLabels.has(label); // порівнюємо по тексту мітки
+
+      const fillPct = (slot.booked / slot.total) * 100;
+      const fillCls = fillPct >= 100 ? "full" : fillPct >= 70 ? "warn" : "";
+
+      let btn;
+      if (isPast) {
+        btn = `<button class="btn-disabled" disabled>Завершено</button>`;
+      } else if (isBooked) {
+        btn = `<button class="btn-booked" disabled>Ви записані ✓</button>`;
+      } else if (isFull) {
+        btn = `<button class="btn-disabled" disabled>Немає місць</button>`;
+      } else {
+        btn = `<button class="btn-book" onclick="openModal('${id}','${esc(label)}')">Забронювати</button>`;
+      }
+
+      const tr = document.createElement("tr");
+      if (isPast) tr.className = "row-past";
+      tr.innerHTML = `
+        <td><strong>${slot.time}</strong></td>
+        <td><strong>${esc(slot.name)}</strong></td>
+        <td style="color:#8C9EBA">${esc(slot.trainer)}</td>
+        <td>
+          <span style="font-size:15px;font-weight:700;">${free}</span>
+          <span style="color:#4A5A75;font-size:13px;"> / ${slot.total}</span>
+          <div class="spots-bar"><div class="spots-bar-fill ${fillCls}" style="width:${fillPct}%"></div></div>
+        </td>
+        <td>${btn}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  window.openModal = function(slotId, label) {
+    pendingSlotId = slotId;
+    document.getElementById("modalClassName").textContent = label;
+
+    if (session) {
+      document.getElementById("modalLoggedIn").style.display = "block";
+      document.getElementById("modalGuest").style.display    = "none";
+      document.getElementById("modalUserName").textContent   = session.name;
+    } else {
+      document.getElementById("modalLoggedIn").style.display = "none";
+      document.getElementById("modalGuest").style.display    = "block";
+    }
+    document.getElementById("bookingModal").classList.add("active");
+  };
+
+  window.closeModal = function() {
+    document.getElementById("bookingModal").classList.remove("active");
+    pendingSlotId = null;
+  };
+
+  window.confirmBooking = async function() {
+    if (!pendingSlotId || !session) return;
+
+    const btn   = document.getElementById("confirmBtn");
+    const label = document.getElementById("modalClassName").textContent;
+
+    btn.disabled = true;
+    btn.textContent = "Зберігаємо…";
+
+    try {
+      const result = await bookSlot(scheduleState.dateKey, pendingSlotId);
+
+      if (result.ok) {
+        const dateStr = new Date().toLocaleDateString("uk-UA", { day:"2-digit", month:"2-digit" });
+        await addBooking(session.phone, `${label} — ${dateStr}`);
+
+        scheduleState.slots[pendingSlotId].booked += 1;
+        closeModal();
+
+        const client = await getClient(session.phone);
+        renderSchedule(scheduleState.slots, client?.bookings || {});
+
+      } else if (result.error === "full") {
+        alert("На жаль, щойно зайняли останнє місце. Спробуйте інше тренування.");
+        closeModal();
+        scheduleState = await getTodaySchedule();
+        const client = await getClient(session.phone);
+        renderSchedule(scheduleState.slots, client?.bookings || {});
+
+      } else {
+        alert("Помилка: " + (result.error || "невідома"));
+        btn.disabled = false; btn.textContent = "Підтвердити";
+      }
+
+    } catch (err) {
+      alert("Помилка Firebase: " + err.message);
+      btn.disabled = false; btn.textContent = "Підтвердити";
+    }
+  };
+
+  function esc(s){ return String(s).replace(/'/g,"\\'"); }
+
+  init();
+</script>
+
+</body>
+</html>

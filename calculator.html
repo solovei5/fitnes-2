@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Конструктор абонемента | Energy Fitness</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .calc-container { background:#071326; padding:45px; border-radius:20px; max-width:620px; margin:0 auto; border:1px solid rgba(255,255,255,.07); }
+    .calc-row { margin-bottom: 28px; }
+    .calc-row label { display:block; color:#8C9EBA; margin-bottom:10px; font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.5px; }
+    .calc-row select { width:100%; padding:13px 15px; border-radius:10px; border:1px solid #4A5A75; background:rgba(255,255,255,.04); color:#fff; outline:none; font-size:15px; cursor:pointer; transition:border-color .2s; }
+    .calc-row select:focus { border-color:#28a745; }
+    .calc-row select option { background:#071326; }
+    .addon-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .addon-card { border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:16px; cursor:pointer; transition:all .25s; user-select:none; position:relative; }
+    .addon-card:hover { border-color:#28a745; background:rgba(40,167,69,.05); }
+    .addon-card.selected { border-color:#28a745; background:rgba(40,167,69,.1); }
+    .addon-card input[type=checkbox] { position:absolute; opacity:0; pointer-events:none; }
+    .addon-name { font-weight:700; font-size:14px; margin-bottom:4px; }
+    .addon-price { color:#28a745; font-weight:800; font-size:15px; }
+    .addon-check { position:absolute; top:12px; right:12px; width:20px; height:20px; border-radius:50%; border:2px solid #4A5A75; display:flex; align-items:center; justify-content:center; transition:all .2s; }
+    .addon-card.selected .addon-check { background:#28a745; border-color:#28a745; }
+    .addon-check::after { content:"✓"; font-size:11px; font-weight:900; color:#fff; opacity:0; transition:opacity .2s; }
+    .addon-card.selected .addon-check::after { opacity:1; }
+    .total-price { font-size:52px; color:#fff; font-weight:900; text-align:center; margin:10px 0 4px; letter-spacing:-1px; }
+    .total-label { text-align:center; color:#4A5A75; font-size:12px; text-transform:uppercase; letter-spacing:1px; margin-bottom:30px; }
+    .save-msg { text-align:center; font-size:14px; margin-top:12px; min-height:20px; }
+    .save-msg.ok { color:#28a745; } .save-msg.info { color:#8C9EBA; }
+    .btn-calc { display:block; width:100%; padding:16px; background:#28a745; color:#fff; border:none; border-radius:12px; font-size:15px; font-weight:800; text-transform:uppercase; letter-spacing:1px; cursor:pointer; transition:all .25s; text-decoration:none; text-align:center; }
+    .btn-calc:hover { background:#218838; transform:translateY(-2px); }
+    .btn-calc:disabled { background:#4A5A75; cursor:wait; transform:none; }
+    .discount-badge { display:inline-block; background:rgba(40,167,69,.2); color:#28a745; border-radius:20px; padding:3px 10px; font-size:11px; font-weight:700; margin-left:8px; vertical-align:middle; }
+  </style>
+</head>
+<body>
+
+<header style="display:flex;justify-content:space-between;align-items:center;padding:15px 5%;background:rgba(4,11,22,.9);border-bottom:1px solid rgba(255,255,255,.1);position:fixed;width:100%;top:0;z-index:1000;box-sizing:border-box;">
+  <a href="index.html" style="color:#fff;font-weight:900;font-size:22px;text-decoration:none;letter-spacing:2px;text-transform:uppercase;">Energy</a>
+  <nav>
+    <a href="index.html">Головна</a>
+    <a href="about.html">Про клуб</a>
+    <a href="programs.html">Програми</a>
+    <a href="schedule.html">Розклад</a>
+    <a href="calculator.html" style="color:#28a745;border-bottom:2px solid #28a745;padding-bottom:3px;">Калькулятор</a>
+    <a href="news.html">Новини</a>
+    <a href="contacts.html">Контакти</a>
+  </nav>
+  <div id="userProfileStatus"></div>
+</header>
+
+<section class="hero" style="height:45vh;background-image:linear-gradient(to bottom,rgba(4,11,22,.6),rgba(4,11,22,1)),url('https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=80&w=2070');">
+  <div class="hero-content">
+    <h2>Конструктор абонемента</h2>
+    <p>Збери свій ідеальний пакет — ми збережемо вибір у вашому профілі</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="calc-container">
+
+    <div class="calc-row">
+      <label>Тривалість абонемента</label>
+      <select id="duration" onchange="calculate()">
+        <option value="1500" data-label="1 місяць">1 місяць — 1 500 ₴</option>
+        <option value="4000" data-label="3 місяці">3 місяці — 4 000 ₴</option>
+        <option value="7000" data-label="6 місяців">6 місяців — 7 000 ₴ <span class="discount-badge">−17%</span></option>
+        <option value="12000" data-label="12 місяців">12 місяців — 12 000 ₴ 🔥 Вигідно!</option>
+      </select>
+    </div>
+
+    <div class="calc-row">
+      <label>Додаткові опції</label>
+      <div class="addon-grid" id="addonGrid">
+        <label class="addon-card" onclick="toggleAddon(this)">
+          <input type="checkbox" value="500" data-label="Басейн">
+          <div class="addon-name">🏊 Басейн</div>
+          <div class="addon-price">+500 ₴</div>
+          <div class="addon-check"></div>
+        </label>
+        <label class="addon-card" onclick="toggleAddon(this)">
+          <input type="checkbox" value="3000" data-label="Персональний тренер">
+          <div class="addon-name">🏋️ Персональний тренер</div>
+          <div class="addon-price">+3 000 ₴</div>
+          <div class="addon-check"></div>
+        </label>
+        <label class="addon-card" onclick="toggleAddon(this)">
+          <input type="checkbox" value="1000" data-label="SPA-зона">
+          <div class="addon-name">🧖 SPA-зона</div>
+          <div class="addon-price">+1 000 ₴</div>
+          <div class="addon-check"></div>
+        </label>
+        <label class="addon-card" onclick="toggleAddon(this)">
+          <input type="checkbox" value="800" data-label="Групові класи">
+          <div class="addon-name">🤸 Групові класи</div>
+          <div class="addon-price">+800 ₴</div>
+          <div class="addon-check"></div>
+        </label>
+      </div>
+    </div>
+
+    <div style="border-top:1px solid rgba(255,255,255,.07);padding-top:25px;">
+      <p class="total-label">Загальна вартість</p>
+      <div class="total-price"><span id="totalSum">1 500</span> ₴</div>
+
+      <button class="btn-calc" id="saveBtn" onclick="saveTariff()">
+        Зберегти в кабінет
+      </button>
+      <div class="save-msg" id="saveMsg"></div>
+
+      <div style="text-align:center;margin-top:15px;">
+        <a href="registration.html" id="regLink" style="display:none;color:#28a745;font-size:14px;">
+          Щоб зберегти — увійдіть або зареєструйтесь →
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script type="module">
+  import { getSession, updateClient, initHeader } from "./firebase-app.js";
+
+  initHeader();
+  const session = getSession();
+
+  if (!session) {
+    document.getElementById("saveBtn").style.display  = "none";
+    document.getElementById("regLink").style.display  = "inline";
+  }
+
+  window.toggleAddon = function(card) {
+    event.preventDefault();
+    const cb = card.querySelector("input[type=checkbox]");
+    cb.checked = !cb.checked;
+    card.classList.toggle("selected", cb.checked);
+    calculate();
+  };
+
+  window.calculate = function() {
+    const base = parseInt(document.getElementById("duration").value);
+    let extra  = 0;
+    document.querySelectorAll("#addonGrid input[type=checkbox]:checked").forEach(cb => {
+      extra += parseInt(cb.value);
+    });
+    const total = base + extra;
+    document.getElementById("totalSum").textContent = total.toLocaleString("uk-UA");
+    return total;
+  };
+
+  window.saveTariff = async function() {
+    if (!session) return;
+
+    const btn   = document.getElementById("saveBtn");
+    const msg   = document.getElementById("saveMsg");
+    const total = calculate();
+
+    // Збираємо назву тарифу
+    const durationEl = document.getElementById("duration");
+    const durationLabel = durationEl.options[durationEl.selectedIndex].getAttribute("data-label");
+    const addons = [];
+    document.querySelectorAll("#addonGrid input:checked").forEach(cb => {
+      addons.push(cb.getAttribute("data-label"));
+    });
+    const tariffName = durationLabel + (addons.length ? " + " + addons.join(", ") : "");
+
+    btn.disabled = true; btn.textContent = "Зберігаємо…";
+
+    await updateClient(session.phone, {
+      selectedTariff: tariffName,
+      totalPaid: `${total.toLocaleString("uk-UA")} ₴`,
+    });
+
+    msg.textContent = `✓ Збережено: «${tariffName}» — ${total.toLocaleString("uk-UA")} ₴`;
+    msg.className = "save-msg ok";
+
+    btn.disabled = false; btn.textContent = "Зберегти в кабінет";
+
+    setTimeout(() => { msg.textContent = ""; }, 5000);
+  };
+
+  // Перший розрахунок при завантаженні
+  calculate();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Energy Fitness Club | Преміум Фітнес</title>
+  <meta name="description" content="Преміум фітнес-клуб Energy. Трансформація тіла та духу з ексклюзивним обладнанням та елітними тренерами.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .header-profile { display:flex;align-items:center;text-decoration:none;color:#fff;background:rgba(40,167,69,.15);padding:6px 16px;border-radius:20px;border:1px solid #28a745;gap:10px;transition:background .2s; }
+    .header-profile:hover { background:rgba(40,167,69,.25); }
+    .header-profile__name { font-size:14px;font-weight:700; }
+    .header-profile__avatar { width:32px;height:32px;background:#28a745;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px; }
+    .header-login { background:#28a745;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:700;transition:background .2s; }
+    .header-login:hover { background:#218838; }
+  </style>
+</head>
+<body>
+
+<header style="display:flex;justify-content:space-between;align-items:center;padding:15px 5%;background:rgba(4,11,22,.9);border-bottom:1px solid rgba(255,255,255,.1);position:fixed;width:100%;top:0;z-index:1000;box-sizing:border-box;">
+  <a href="index.html" style="color:#fff;font-weight:900;font-size:22px;text-decoration:none;letter-spacing:2px;text-transform:uppercase;">Energy</a>
+  <nav>
+    <a href="index.html" style="color:#28a745;border-bottom:2px solid #28a745;padding-bottom:3px;">Головна</a>
+    <a href="about.html">Про клуб</a>
+    <a href="programs.html">Програми</a>
+    <a href="schedule.html">Розклад</a>
+    <a href="calculator.html">Калькулятор</a>
+    <a href="news.html">Новини</a>
+    <a href="contacts.html">Контакти</a>
+    <a href="author.html">Автор</a>
+  </nav>
+  <div id="userProfileStatus"></div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-content">
+      <h2>Розкрий свій потенціал</h2>
+      <p>Трансформація тіла та духу в просторі преміум-класу. Твій новий рівень починається сьогодні.</p>
+      <a href="registration.html" class="btn" style="display:inline-block;text-decoration:none;">Приєднатися</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Ексклюзивні переваги</h2>
+    <p>Ми поєднали інновації, естетику та професіоналізм для твого максимального результату.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Hi-Tech Обладнання</h3>
+        <p>Оригінальні тренажери останнього покоління від провідних світових брендів.</p>
+        <a href="about.html" class="card-link">Більше про клуб ➔</a>
+      </div>
+      <div class="card">
+        <h3>Елітні Тренери</h3>
+        <p>Персональне наставництво від чемпіонів та сертифікованих майстрів спорту.</p>
+        <a href="programs.html" class="card-link">Переглянути програми ➔</a>
+      </div>
+      <div class="card">
+        <h3>Smart Зони</h3>
+        <p>Спеціалізовані локації для кросфіту, TRX, бойових мистецтв та релаксу.</p>
+        <a href="about-comfort.html" class="card-link">Детальніше ➔</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <h2>Як це працює</h2>
+    <div class="cards">
+      <div class="card">
+        <h3 style="font-size:38px;margin-bottom:12px;">01</h3>
+        <h3>Реєстрація</h3>
+        <p>Вказуєте ім'я, телефон та ціль. Дані зберігаються в хмарі Firebase — доступ з будь-якого пристрою.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:38px;margin-bottom:12px;">02</h3>
+        <h3>Обираєте абонемент</h3>
+        <p>Конструктор тарифу розраховує вартість і зберігає вибір у вашому профілі одним кліком.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:38px;margin-bottom:12px;">03</h3>
+        <h3>Бронюєте тренування</h3>
+        <p>Розклад оновлюється в реальному часі. Заброньоване місце одразу відображається у кабінеті.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer style="padding:30px;text-align:center;background:#040B16;border-top:1px solid rgba(255,255,255,.07);color:#4A5A75;">
+  <p>&copy; 2026 Energy Fitness Club. Всі права захищені.</p>
+</footer>
+
+<script type="module">
+  import { initHeader } from "./firebase-app.js";
+  initHeader();
+</script>
+
+</body>
+</html>

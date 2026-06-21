@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Реєстрація / Вхід | Energy Fitness</title>
+  <meta name="description" content="Зареєструйтесь або увійдіть до особистого кабінету Energy Fitness Club.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .auth-tabs { display: flex; gap: 0; margin-bottom: 30px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
+    .auth-tab  { flex: 1; padding: 14px; background: rgba(255,255,255,0.03); color: #8C9EBA; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; border: none; transition: all .25s; }
+    .auth-tab.active { background: #28a745; color: #fff; }
+    .auth-panel { display: none; } .auth-panel.active { display: block; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; margin-bottom: 6px; color: #8C9EBA; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+    .form-group input, .form-group select { width: 100%; padding: 13px 15px; border-radius: 10px; border: 1px solid #4A5A75; background: rgba(255,255,255,0.04); color: #fff; outline: none; font-size: 15px; transition: border-color .2s; box-sizing: border-box; }
+    .form-group input:focus, .form-group select:focus { border-color: #28a745; }
+    .form-group select option { background: #071326; }
+    .form-msg { min-height: 20px; font-size: 14px; margin-bottom: 12px; text-align: center; }
+    .form-msg.error { color: #ff6b6b; } .form-msg.ok { color: #28a745; }
+    .btn-full { width: 100%; padding: 15px; background: #28a745; color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: all .25s; }
+    .btn-full:hover { background: #218838; transform: translateY(-2px); }
+    .btn-full:disabled { background: #4A5A75; cursor: wait; transform: none; }
+    .divider { text-align: center; color: #4A5A75; margin: 20px 0; font-size: 13px; }
+    .back-link { display: inline-block; margin-top: 20px; color: #8C9EBA; text-decoration: none; font-size: 14px; }
+    .back-link:hover { color: #fff; }
+  </style>
+</head>
+<body>
+
+<header style="display:flex;justify-content:space-between;align-items:center;padding:15px 5%;background:rgba(4,11,22,.9);border-bottom:1px solid rgba(255,255,255,.1);position:fixed;width:100%;top:0;z-index:1000;box-sizing:border-box;">
+  <a href="index.html" style="color:#fff;font-weight:900;font-size:22px;text-decoration:none;letter-spacing:2px;text-transform:uppercase;">Energy</a>
+  <nav>
+    <a href="index.html">Головна</a>
+    <a href="schedule.html">Розклад</a>
+    <a href="calculator.html">Калькулятор</a>
+    <a href="programs.html">Програми</a>
+    <a href="contacts.html">Контакти</a>
+  </nav>
+  <div id="userProfileStatus"></div>
+</header>
+
+<section class="hero" style="height:100vh;background-image:linear-gradient(to bottom,rgba(4,11,22,.75),rgba(4,11,22,1)),url('https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=80&w=2070');">
+  <div class="hero-content" style="width:100%;max-width:460px;">
+
+    <h2 style="font-size:32px;margin-bottom:6px;">Особистий кабінет</h2>
+    <p style="font-size:15px;margin-bottom:30px;">Реєстрація зберігає дані у хмарі — доступ з будь-якого пристрою.</p>
+
+    <div style="background:rgba(255,255,255,.04);padding:35px;border-radius:20px;border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(12px);">
+
+      <!-- Таби -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchTab('register')">Реєстрація</button>
+        <button class="auth-tab"        onclick="switchTab('login')">Увійти</button>
+      </div>
+
+      <!-- ─── РЕЄСТРАЦІЯ ─── -->
+      <div id="panel-register" class="auth-panel active">
+        <div class="form-group">
+          <label>Ім'я</label>
+          <input id="reg-name" type="text" placeholder="Наприклад: Влад" autocomplete="given-name">
+        </div>
+        <div class="form-group">
+          <label>Телефон</label>
+          <input id="reg-phone" type="tel" placeholder="+380" autocomplete="tel">
+        </div>
+        <div class="form-group">
+          <label>Ціль</label>
+          <select id="reg-goal">
+            <option>Схуднення (Body Sculpt)</option>
+            <option>Набір м'язової маси (Power Core)</option>
+            <option>Функціональний тренінг</option>
+            <option>Загальна фізична форма</option>
+          </select>
+        </div>
+        <div id="reg-msg" class="form-msg"></div>
+        <button class="btn-full" id="reg-btn" onclick="doRegister()">Зареєструватися</button>
+        <div class="divider">Вже маєте акаунт? <a href="#" onclick="switchTab('login');return false;" style="color:#28a745;">Увійти</a></div>
+      </div>
+
+      <!-- ─── ВХІД ─── -->
+      <div id="panel-login" class="auth-panel">
+        <div class="form-group">
+          <label>Телефон</label>
+          <input id="login-phone" type="tel" placeholder="+380" autocomplete="tel">
+        </div>
+        <div id="login-msg" class="form-msg"></div>
+        <button class="btn-full" id="login-btn" onclick="doLogin()">Увійти в кабінет</button>
+        <div class="divider">Немає акаунту? <a href="#" onclick="switchTab('register');return false;" style="color:#28a745;">Зареєструватися</a></div>
+      </div>
+
+    </div>
+    <a href="index.html" class="back-link">← На головну</a>
+  </div>
+</section>
+
+<script type="module">
+  import { registerClient, getClient, saveSession, getSession, initHeader, normalizePhone, formatPhone } from "./firebase-app.js";
+
+  // Якщо вже залогінений — одразу в кабінет
+  if (getSession()) window.location.href = "cabinet.html";
+
+  initHeader();
+
+  // Глобальні функції для onclick у HTML
+  window.switchTab = function(tab) {
+    document.querySelectorAll(".auth-tab, .auth-panel").forEach(el => el.classList.remove("active"));
+    document.getElementById("panel-" + tab).classList.add("active");
+    document.querySelectorAll(".auth-tab")[tab === "register" ? 0 : 1].classList.add("active");
+  };
+
+  window.doRegister = async function() {
+    const name  = document.getElementById("reg-name").value.trim();
+    const phone = document.getElementById("reg-phone").value.trim();
+    const goal  = document.getElementById("reg-goal").value;
+    const msg   = document.getElementById("reg-msg");
+    const btn   = document.getElementById("reg-btn");
+
+    if (!name) { showMsg(msg, "Введіть ім'я", "error"); return; }
+    if (normalizePhone(phone).length < 10) { showMsg(msg, "Введіть коректний номер телефону", "error"); return; }
+
+    btn.disabled = true;
+    btn.textContent = "Зберігаємо…";
+
+    const result = await registerClient({ name, phone, goal });
+
+    if (result.ok) {
+      const userData = { name, phone: formatPhone(normalizePhone(phone)), goal };
+      saveSession(userData);
+      showMsg(msg, "Успішно! Перенаправляємо…", "ok");
+      setTimeout(() => window.location.href = "cabinet.html", 800);
+    } else if (result.error === "exists") {
+      showMsg(msg, "Цей номер вже зареєстровано. Спробуйте увійти.", "error");
+      btn.disabled = false; btn.textContent = "Зареєструватися";
+    } else {
+      showMsg(msg, "Помилка Firebase. Перевірте з'єднання.", "error");
+      btn.disabled = false; btn.textContent = "Зареєструватися";
+    }
+  };
+
+  window.doLogin = async function() {
+    const phone = document.getElementById("login-phone").value.trim();
+    const msg   = document.getElementById("login-msg");
+    const btn   = document.getElementById("login-btn");
+
+    if (normalizePhone(phone).length < 10) { showMsg(msg, "Введіть коректний номер телефону", "error"); return; }
+
+    btn.disabled = true;
+    btn.textContent = "Шукаємо…";
+
+    const client = await getClient(phone);
+
+    if (client) {
+      saveSession({ name: client.name, phone: client.phone, goal: client.goal });
+      showMsg(msg, `Вітаємо, ${client.name}! Перенаправляємо…`, "ok");
+      setTimeout(() => window.location.href = "cabinet.html", 800);
+    } else {
+      showMsg(msg, "Клієнта з таким номером не знайдено. Зареєструйтесь.", "error");
+      btn.disabled = false; btn.textContent = "Увійти в кабінет";
+    }
+  };
+
+  function showMsg(el, text, type) {
+    el.textContent = text;
+    el.className = "form-msg " + type;
+  }
+</script>
+
+</body>
+</html>

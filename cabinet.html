@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Мій кабінет | Energy Fitness</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .cab-grid { display: grid; grid-template-columns: 300px 1fr; gap: 30px; max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+    @media(max-width:700px){ .cab-grid { grid-template-columns: 1fr; } }
+    .cab-card { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 20px; padding: 30px; backdrop-filter: blur(10px); }
+    .avatar-circle { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg,#28a745,#1a6b30); display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 900; margin: 0 auto 20px; }
+    .tag { display: inline-block; background: rgba(40,167,69,.15); border: 1px solid rgba(40,167,69,.4); color: #28a745; border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 700; margin-top: 8px; }
+    .qr-wrap { background: #fff; border-radius: 12px; padding: 10px; display: inline-block; margin: 20px 0; }
+    .tariff-badge { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 15px; margin-top: 15px; font-size: 14px; color: #A3B8D7; }
+    .tariff-badge strong { display: block; color: #fff; font-size: 16px; margin-bottom: 4px; }
+    .booking-item { background: rgba(0,0,0,.3); padding: 15px 18px; border-radius: 12px; margin-bottom: 10px; border-left: 4px solid #28a745; display: flex; justify-content: space-between; align-items: center; }
+    .booking-item span { color: #A3B8D7; font-size: 14px; }
+    .cancel-btn { background: transparent; color: #ff6b6b; border: 1px solid rgba(255,107,107,.4); border-radius: 8px; padding: 5px 12px; font-size: 12px; cursor: pointer; transition: all .2s; }
+    .cancel-btn:hover { background: rgba(255,107,107,.1); }
+    .logout-btn { width: 100%; margin-top: 20px; background: transparent; color: #ff6b6b; border: 1px solid rgba(255,107,107,.4); border-radius: 10px; padding: 12px; cursor: pointer; font-weight: 700; font-size: 14px; letter-spacing: .5px; text-transform: uppercase; transition: all .25s; }
+    .logout-btn:hover { background: rgba(255,107,107,.1); }
+    .empty-state { text-align: center; padding: 40px 0; color: #4A5A75; }
+    .empty-state a { color: #28a745; }
+    .skeleton { background: rgba(255,255,255,.06); border-radius: 8px; height: 20px; margin-bottom: 10px; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{ opacity:.4; } 50%{ opacity:1; } }
+    .section-title { font-size: 18px; font-weight: 800; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.08); text-transform: uppercase; letter-spacing: 1px; }
+  </style>
+</head>
+<body style="background:#040B16;color:#fff;">
+
+<header style="display:flex;justify-content:space-between;align-items:center;padding:15px 5%;background:rgba(4,11,22,.9);border-bottom:1px solid rgba(255,255,255,.1);position:fixed;width:100%;top:0;z-index:1000;box-sizing:border-box;">
+  <a href="index.html" style="color:#fff;font-weight:900;font-size:22px;text-decoration:none;letter-spacing:2px;text-transform:uppercase;">Energy</a>
+  <nav>
+    <a href="index.html">Головна</a>
+    <a href="schedule.html">Розклад</a>
+    <a href="calculator.html">Калькулятор</a>
+    <a href="programs.html">Програми</a>
+  </nav>
+  <div id="userProfileStatus"></div>
+</header>
+
+<section class="hero" style="height:35vh;background-image:linear-gradient(to bottom,rgba(4,11,22,.7),rgba(4,11,22,1)),url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=2070');">
+  <div class="hero-content"><h2>Особистий кабінет</h2></div>
+</section>
+
+<!-- Не залогінений -->
+<div id="guestView" style="display:none;text-align:center;padding:80px 20px;">
+  <h3 style="margin-bottom:15px;">Ви ще не увійшли</h3>
+  <p style="color:#8C9EBA;margin-bottom:30px;">Зареєструйтесь або увійдіть, щоб отримати доступ до кабінету.</p>
+  <a href="registration.html" class="btn" style="text-decoration:none;display:inline-block;">Увійти / Реєстрація</a>
+</div>
+
+<!-- Кабінет -->
+<div id="cabinetView" style="display:none;">
+  <div class="cab-grid">
+
+    <!-- Ліва колонка: профіль -->
+    <div>
+      <div class="cab-card" style="text-align:center;">
+        <div class="avatar-circle" id="cabAvatar">?</div>
+        <h3 id="cabName" style="font-size:26px;margin-bottom:4px;">—</h3>
+        <p id="cabPhone" style="color:#8C9EBA;font-size:14px;">—</p>
+        <div id="cabGoalTag" class="tag">—</div>
+
+        <p style="font-size:13px;color:#A3B8D7;margin-top:25px;margin-bottom:6px;">Ваш QR-пропуск на турнікет:</p>
+        <div class="qr-wrap">
+          <img id="qrImage" src="" alt="QR" width="140" height="140">
+        </div>
+
+        <div id="cabTariff" class="tariff-badge" style="display:none;">
+          <strong id="cabTariffName">—</strong>
+          <span id="cabTariffPaid">—</span>
+        </div>
+
+        <button class="logout-btn" onclick="doLogout()">Вийти з акаунту</button>
+      </div>
+    </div>
+
+    <!-- Права колонка: бронювання -->
+    <div>
+      <div class="cab-card">
+        <div class="section-title">Мої тренування</div>
+        <div id="bookingsList">
+          <div class="skeleton" style="width:70%"></div>
+          <div class="skeleton" style="width:55%"></div>
+        </div>
+      </div>
+
+      <div class="cab-card" style="margin-top:20px;">
+        <div class="section-title">Швидкі дії</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <a href="schedule.html" class="btn" style="text-decoration:none;display:inline-block;padding:12px 24px;font-size:13px;">+ Записатись на тренування</a>
+          <a href="calculator.html" class="btn" style="text-decoration:none;display:inline-block;padding:12px 24px;font-size:13px;background:transparent;border:1px solid #fff;color:#fff;">Обрати абонемент</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script type="module">
+  import { getSession, clearSession, getClient, removeBooking, initHeader, normalizePhone } from "./firebase-app.js";
+
+  initHeader();
+
+  const session = getSession();
+
+  if (!session) {
+    document.getElementById("guestView").style.display = "block";
+  } else {
+    document.getElementById("cabinetView").style.display = "block";
+    loadCabinet(session.phone);
+  }
+
+  async function loadCabinet(phone) {
+    // Заповнюємо з сесії одразу — швидкий перший рендер
+    fillProfile(session);
+
+    // Потім підтягуємо актуальні дані з Firebase (наприклад, нові бронювання)
+    const client = await getClient(phone);
+    if (!client) {
+      clearSession();
+      window.location.href = "registration.html";
+      return;
+    }
+    fillProfile(client);
+    renderBookings(client);
+  }
+
+  function fillProfile(data) {
+    const name = data.name || "—";
+    document.getElementById("cabAvatar").textContent = name.charAt(0).toUpperCase();
+    document.getElementById("cabName").textContent   = name;
+    document.getElementById("cabPhone").textContent  = data.phone || "—";
+    document.getElementById("cabGoalTag").textContent = data.goal || "—";
+
+    const phone = (data.phone || "").replace(/\D/g, "");
+    document.getElementById("qrImage").src = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(phone)}&bgcolor=ffffff`;
+
+    if (data.selectedTariff) {
+      document.getElementById("cabTariff").style.display = "block";
+      document.getElementById("cabTariffName").textContent = data.selectedTariff;
+      document.getElementById("cabTariffPaid").textContent = data.totalPaid ? `Сплачено: ${data.totalPaid}` : "";
+    }
+  }
+
+  function renderBookings(client) {
+    const list = document.getElementById("bookingsList");
+    const bookings = client.bookings || {};
+    const entries  = Object.entries(bookings);
+
+    if (entries.length === 0) {
+      list.innerHTML = `<div class="empty-state">
+        <p>Ви ще не записані на жодне тренування.</p>
+        <a href="schedule.html">Переглянути розклад →</a>
+      </div>`;
+      return;
+    }
+
+    list.innerHTML = entries.map(([id, label]) => `
+      <div class="booking-item" id="bk-${id}">
+        <div>
+          <strong style="font-size:16px;">${escHtml(label)}</strong>
+        </div>
+        <button class="cancel-btn" onclick="cancelBooking('${id}', '${escHtml(label)}')">Скасувати</button>
+      </div>
+    `).join("");
+  }
+
+  window.cancelBooking = async function(id, label) {
+    if (!confirm(`Скасувати запис «${label}»?`)) return;
+    await removeBooking(session.phone, id);
+    document.getElementById("bk-" + id)?.remove();
+
+    const list = document.getElementById("bookingsList");
+    if (!list.querySelector(".booking-item")) {
+      list.innerHTML = `<div class="empty-state"><p>Записів немає.</p><a href="schedule.html">Записатись →</a></div>`;
+    }
+  };
+
+  window.doLogout = function() {
+    if (confirm("Вийти з акаунту?")) { clearSession(); window.location.href = "index.html"; }
+  };
+
+  function escHtml(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+</script>
+
+</body>
+</html>
